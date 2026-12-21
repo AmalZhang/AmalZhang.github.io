@@ -30,16 +30,14 @@
       position: absolute;
       top: 0;
       left: 0;
-      width: 100%;
-      height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 25;
       overflow: visible;
     }
     .container {
       max-width: 800px;
-      margin: 44px auto;
-      padding: 0 24px 120px;
+      margin: 0 auto;
+      padding: 44px 24px 110px;
       position: relative;
       z-index: 10;
     }
@@ -76,7 +74,7 @@
       text-decoration: underline;
     }
 
-    /* Subtle Interactive Attention Bar */
+    /* Subtle Interactive Attention Panel (placed at bottom) */
     .attn-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -86,8 +84,9 @@
       background: #f8fafc;
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 9px 14px;
-      margin-bottom: 26px;
+      padding: 11px 15px;
+      margin-top: 12px;
+      margin-bottom: 10px;
       font-size: 12.5px;
       color: var(--muted);
     }
@@ -164,8 +163,17 @@
       padding: 13px 16px;
       font-size: 14.5px;
     }
+    .funfact-box {
+      background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
+      border: 1px solid #dbeafe;
+      border-left: 3.5px solid var(--accent);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 14.5px;
+      color: var(--body);
+    }
     footer {
-      margin-top: 38px;
+      margin-top: 32px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
       font-size: 12.8px;
@@ -261,12 +269,14 @@
       font-size: 12px;
     }
     .hud-bar-bg {
+      display: block;
       height: 6px;
-      background: rgba(148, 163, 184, 0.2);
+      background: rgba(148, 163, 184, 0.22);
       border-radius: 999px;
       overflow: hidden;
     }
     .hud-bar-fill {
+      display: block;
       height: 100%;
       border-radius: 999px;
       background: linear-gradient(90deg, #14b8a6, #38bdf8);
@@ -318,18 +328,6 @@
       </div>
     </header>
 
-    <div class="attn-toolbar" role="region" aria-label="Qwen3.5-9B Causal Self-Attention Inspector">
-      <div class="left">
-        <span class="attn-dot" id="attn-dot"></span>
-        <span><strong>Qwen3.5-9B</strong> Real Causal Attention · Hover any word to see what it attends to <span style="opacity:.78">(click to pin)</span></span>
-      </div>
-      <div class="attn-controls">
-        <select id="layer-select" title="Select Qwen3.5-9B Full-Attention Layer"></select>
-        <button id="toggle-arcs" class="active" type="button">Arcs</button>
-        <button id="toggle-attn" class="active" type="button">ON</button>
-      </div>
-    </div>
-
     <section>
       <h2>About</h2>
       <p data-sec="about">
@@ -359,6 +357,27 @@
       <h2>Contact</h2>
       <div class="card">
         <div data-sec="contact">Contact: 26213070163@m.fudan.edu.cn | zhangamal8@gmail.com | github.com/AmalZhang</div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Fun Fact</h2>
+      <div class="funfact-box">
+        <span data-sec="funfact">Hover or click any word on this page to inspect real causal self-attention weights extracted from Qwen3.5-9B reading my homepage — try "Causal" or "Fudan" to see cross-paragraph semantic links and induction heads light up.</span>
+      </div>
+    </section>
+
+    <section aria-label="Attention Inspector Controls">
+      <div class="attn-toolbar" role="region" aria-label="Qwen3.5-9B Causal Self-Attention Inspector">
+        <div class="left">
+          <span class="attn-dot" id="attn-dot"></span>
+          <span><strong>Qwen3.5-9B Attention Controls</strong> · Hover any word (click to pin)</span>
+        </div>
+        <div class="attn-controls">
+          <select id="layer-select" title="Select Qwen3.5-9B Full-Attention Layer"></select>
+          <button id="toggle-arcs" class="active" type="button">Arcs</button>
+          <button id="toggle-attn" class="active" type="button">ON</button>
+        </div>
       </div>
     </section>
 
@@ -430,57 +449,71 @@
       if (!showArcs || !pairs.length) return;
       const qEl = spanByWid.get(qWid);
       if (!qEl) return;
-      const docW = document.documentElement.scrollWidth;
-      const docH = document.documentElement.scrollHeight;
+
+      const docW = Math.max(document.documentElement.scrollWidth, document.body.scrollWidth);
+      const docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+      svg.setAttribute("width", String(docW));
+      svg.setAttribute("height", String(docH));
       svg.setAttribute("viewBox", `0 0 ${docW} ${docH}`);
       svg.style.width = docW + "px";
       svg.style.height = docH + "px";
 
-      const sx = window.scrollX;
-      const sy = window.scrollY;
-      const qr = qEl.getBoundingClientRect();
-      const qx = qr.left + qr.width / 2 + sx;
-      const qy = qr.top + sy + 2;
+      const sr = svg.getBoundingClientRect();
+      const qr = qEl.getClientRects()[0] || qEl.getBoundingClientRect();
+      const qx = qr.left - sr.left + qr.width / 2;
+      const qy = qr.top - sr.top;
 
       const topPairs = pairs.slice(0, 5);
       const maxW = topPairs[0][1] || 1e-6;
 
+      // Crisp small anchor dot at top-center of the active query word
+      const qDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      qDot.setAttribute("cx", qx.toFixed(1));
+      qDot.setAttribute("cy", qy.toFixed(1));
+      qDot.setAttribute("r", "2.6");
+      qDot.setAttribute("fill", "#2563eb");
+      qDot.setAttribute("fill-opacity", "0.85");
+      svg.appendChild(qDot);
+
       topPairs.forEach(([kWid, w], idx) => {
         const kEl = spanByWid.get(kWid);
         if (!kEl) return;
-        const kr = kEl.getBoundingClientRect();
-        const kx = kr.left + kr.width / 2 + sx;
-        const ky = kr.top + sy + 2;
+        const kr = kEl.getClientRects()[0] || kEl.getBoundingClientRect();
+        const kx = kr.left - sr.left + kr.width / 2;
+        const sameLine = Math.abs(kr.top - qr.top) < 12;
+        // Same line: arch above top-center -> top-center; earlier line: connect cleanly to bottom-center of key word
+        const ky = sameLine ? (kr.top - sr.top) : (kr.bottom - sr.top);
+
         const norm = Math.max(0.15, w / maxW);
         const dx = qx - kx;
         const dy = qy - ky;
         const dist = Math.hypot(dx, dy);
         let mx, my;
-        if (Math.abs(dy) < 42) {
-          const lift = Math.min(54, Math.max(18, dist * 0.22)) + idx * 3.5;
+        if (sameLine) {
+          const lift = Math.min(46, Math.max(16, dist * 0.24)) + idx * 3.5;
           mx = (qx + kx) / 2;
-          my = Math.max(8, Math.min(qy, ky) - lift);
+          my = Math.max(6, Math.min(qy, ky) - lift);
         } else {
-          const bow = (dx >= 0 ? -1 : 1) * Math.min(56, 20 + idx * 9);
+          const bow = (dx >= 0 ? -1 : 1) * Math.min(54, 18 + idx * 9);
           mx = (qx + kx) / 2 + bow;
-          my = Math.max(12, (qy + ky) / 2 - 14);
+          my = Math.max(10, (qy + ky) / 2);
         }
 
         const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
         path.setAttribute("d", `M ${qx.toFixed(1)} ${qy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${kx.toFixed(1)} ${ky.toFixed(1)}`);
         path.setAttribute("fill", "none");
         path.setAttribute("stroke", idx === 0 ? "#0f766e" : "#0284c7");
-        path.setAttribute("stroke-width", (1.2 + 2.3 * norm).toFixed(2));
-        path.setAttribute("stroke-opacity", (0.22 + 0.52 * norm).toFixed(2));
+        path.setAttribute("stroke-width", (1.2 + 2.2 * norm).toFixed(2));
+        path.setAttribute("stroke-opacity", (0.26 + 0.50 * norm).toFixed(2));
         path.setAttribute("stroke-linecap", "round");
         svg.appendChild(path);
 
         const circ = document.createElementNS("http://www.w3.org/2000/svg", "circle");
         circ.setAttribute("cx", kx.toFixed(1));
         circ.setAttribute("cy", ky.toFixed(1));
-        circ.setAttribute("r", (2.2 + 1.6 * norm).toFixed(1));
+        circ.setAttribute("r", (2.2 + 1.5 * norm).toFixed(1));
         circ.setAttribute("fill", idx === 0 ? "#0f766e" : "#0284c7");
-        circ.setAttribute("fill-opacity", (0.4 + 0.5 * norm).toFixed(2));
+        circ.setAttribute("fill-opacity", (0.48 + 0.44 * norm).toFixed(2));
         svg.appendChild(circ);
       });
     }

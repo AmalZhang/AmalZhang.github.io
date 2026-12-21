@@ -163,14 +163,55 @@
       padding: 13px 16px;
       font-size: 14.5px;
     }
-    .funfact-box {
+    .funfact-details {
       background: linear-gradient(135deg, #f8fafc 0%, #f0f9ff 100%);
       border: 1px solid #dbeafe;
       border-left: 3.5px solid var(--accent);
       border-radius: 8px;
-      padding: 13px 16px;
+      padding: 0;
       font-size: 14.5px;
       color: var(--body);
+      overflow: hidden;
+    }
+    .funfact-details summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      user-select: none;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .funfact-details summary::-webkit-details-marker {
+      display: none;
+    }
+    .funfact-summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .funfact-chevron {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--accent);
+      transition: transform 160ms ease;
+    }
+    .funfact-details[open] .funfact-chevron {
+      transform: rotate(90deg);
+    }
+    .funfact-hint {
+      font-size: 12.2px;
+      font-weight: 400;
+      color: var(--muted);
+    }
+    .funfact-body {
+      padding: 2px 16px 14px;
+      border-top: 1px dashed rgba(148, 163, 184, 0.35);
+      padding-top: 11px;
+      line-height: 1.72;
     }
     footer {
       margin-top: 32px;
@@ -361,10 +402,18 @@
     </section>
 
     <section>
-      <h2>Fun Fact</h2>
-      <div class="funfact-box">
-        <span data-sec="funfact">Hover or click any word on this page to inspect real causal self-attention weights extracted from Qwen3.5-9B reading my homepage — try "Causal" or "Fudan" to see cross-paragraph semantic links and induction heads light up.</span>
-      </div>
+      <details class="funfact-details" id="funfact-details">
+        <summary>
+          <span class="funfact-summary-left">
+            <span class="funfact-chevron" aria-hidden="true">&#9656;</span>
+            <span>Fun Fact</span>
+          </span>
+          <span class="funfact-hint">click to unfold &middot; contains live attention heads</span>
+        </summary>
+        <div class="funfact-body">
+          <span data-sec="funfact">Yes, every word on this page was actually read by Qwen3.5-9B. Hover (or click to pin) any word to eavesdrop on its real causal self-attention — try "Causal" to catch mid-layer heads leaping across paragraphs back to "interpretability", or "Fudan" to watch induction heads reflexively look up my school. Even this folded confession is attending back to my bio.</span>
+        </div>
+      </details>
     </section>
 
     <section aria-label="Attention Inspector Controls">
@@ -657,6 +706,22 @@
     window.addEventListener("resize", () => {
       if (activeWid !== null) renderAttention(activeWid);
     });
+    const ffDetails = document.getElementById("funfact-details");
+    if (ffDetails) {
+      ffDetails.addEventListener("toggle", () => {
+        if (pinnedWid !== null) {
+          const el = spanByWid.get(pinnedWid);
+          if (!el || el.getClientRects().length === 0) {
+            pinnedWid = null;
+            clearVisuals();
+          } else {
+            renderAttention(pinnedWid);
+          }
+        } else if (activeWid !== null) {
+          clearVisuals();
+        }
+      });
+    }
 
     fetch("attention_data.json")
       .then((r) => r.json())

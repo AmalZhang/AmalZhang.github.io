@@ -7,9 +7,12 @@
   <style>
     :root {
       --bg: #ffffff;
-      --text: #1e293b;
+      --text: #0f172a;
+      --body: #1e293b;
       --muted: #475569;
       --accent: #0f4c81;
+      --query-bg: #dbeafe;
+      --query-ring: #2563eb;
       --border: #e2e8f0;
       --soft: #f8fafc;
     }
@@ -18,37 +21,52 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       background: var(--bg);
-      color: var(--text);
-      line-height: 1.65;
+      color: var(--body);
+      line-height: 1.72;
+      position: relative;
+      min-height: 100vh;
+    }
+    #attn-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: visible;
     }
     .container {
-      max-width: 780px;
-      margin: 48px auto;
-      padding: 0 24px 64px;
+      max-width: 800px;
+      margin: 44px auto;
+      padding: 0 24px 120px;
+      position: relative;
+      z-index: 10;
     }
     header {
       border-bottom: 1px solid var(--border);
-      padding-bottom: 22px;
-      margin-bottom: 28px;
+      padding-bottom: 20px;
+      margin-bottom: 22px;
     }
     h1 {
       margin: 0 0 6px;
-      font-size: 32px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: #0f172a;
+      font-size: 33px;
+      font-weight: 750;
+      letter-spacing: -0.025em;
+      color: var(--text);
+      line-height: 1.25;
     }
     .subtitle {
       margin: 0 0 12px;
-      font-size: 16px;
+      font-size: 15.5px;
       color: var(--muted);
     }
     .contact {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px 18px;
+      gap: 8px 18px;
       font-size: 14.5px;
-      color: var(--text);
+      color: var(--body);
     }
     .contact a {
       color: var(--accent);
@@ -57,63 +75,241 @@
     .contact a:hover {
       text-decoration: underline;
     }
+
+    /* Subtle Interactive Attention Bar */
+    .attn-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 14px;
+      margin-bottom: 26px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .attn-toolbar .left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .attn-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #0d9488;
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.16);
+      flex-shrink: 0;
+    }
+    .attn-dot.off {
+      background: #94a3b8;
+      box-shadow: none;
+    }
+    .attn-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .attn-controls select, .attn-controls button {
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .attn-controls button.active {
+      background: #0f4c81;
+      border-color: #0f4c81;
+      color: #ffffff;
+    }
+    .attn-controls button:hover:not(.active) {
+      background: #f1f5f9;
+    }
+
     section {
       margin-bottom: 28px;
     }
     h2 {
-      font-size: 19px;
+      font-size: 18.5px;
       font-weight: 700;
-      color: #0f172a;
-      margin: 0 0 12px;
+      color: var(--text);
+      margin: 0 0 11px;
       padding-bottom: 6px;
       border-bottom: 1px solid var(--border);
     }
     p {
       margin: 0 0 10px;
-      font-size: 15px;
+      font-size: 15.2px;
     }
     ul {
       margin: 6px 0 0;
       padding-left: 20px;
-      font-size: 15px;
+      font-size: 15.2px;
     }
     li {
-      margin-bottom: 6px;
-    }
-    .edu-item {
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 4px 12px;
-      margin-bottom: 10px;
-      font-size: 15px;
-    }
-    .edu-date {
-      color: var(--muted);
-      font-size: 14px;
+      margin-bottom: 7px;
     }
     .card {
       background: var(--soft);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 14px 16px;
+      padding: 13px 16px;
       font-size: 14.5px;
     }
     footer {
-      margin-top: 40px;
+      margin-top: 38px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
-      font-size: 13px;
+      font-size: 12.8px;
       color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Interactive Token Spans */
+    .tok {
+      display: inline;
+      border-radius: 4px;
+      padding: 1px 2px;
+      margin: 0 -1px;
+      transition: background-color 110ms ease, box-shadow 110ms ease, color 110ms ease;
+      cursor: default;
+    }
+    body.attn-enabled .tok {
+      cursor: pointer;
+    }
+    .tok.is-query {
+      background: var(--query-bg) !important;
+      box-shadow: 0 0 0 1.5px var(--query-ring);
+      color: #1e3a8a !important;
+      font-weight: 600;
+    }
+    .tok.is-pinned {
+      box-shadow: 0 0 0 2px #0f766e, 0 2px 8px rgba(15, 118, 110, 0.25);
+    }
+    .tok.is-future {
+      opacity: 0.48;
+    }
+
+    /* Floating Attention Inspector HUD */
+    #attn-hud {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 318px;
+      max-width: calc(100vw - 32px);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      color: #f1f5f9;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 13px 15px;
+      box-shadow: 0 14px 36px rgba(2, 6, 23, 0.28);
+      z-index: 40;
+      font-size: 12.5px;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 140ms ease, transform 140ms ease;
+    }
+    #attn-hud.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .hud-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+    }
+    .hud-query {
+      font-size: 14px;
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .hud-meta {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+    .hud-row {
+      display: grid;
+      grid-template-columns: 1fr 92px 42px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .hud-word {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      color: #e2e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+    .hud-bar-bg {
+      height: 6px;
+      background: rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .hud-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #14b8a6, #38bdf8);
+    }
+    .hud-pct {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #5eead4;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+    .hud-foot {
+      margin-top: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .hud-unpin {
+      background: none;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #cbd5e1;
+      border-radius: 5px;
+      padding: 1px 7px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .hud-unpin:hover {
+      background: rgba(148, 163, 184, 0.2);
     }
   </style>
 </head>
-<body>
+<body class="attn-enabled">
+  <svg id="attn-svg" aria-hidden="true"></svg>
+
   <main class="container">
     <header>
-      <h1>Weimin Zhang</h1>
-      <p class="subtitle">
-        Master's Student · College of Intelligent Robotics and Advanced Manufacturing (CIRAM), Fudan University
+      <h1 data-sec="name">Weimin Zhang</h1>
+      <p class="subtitle" data-sec="role">
+        Master's Student, College of Intelligent Robotics and Advanced Manufacturing (CIRAM), Fudan University
       </p>
       <div class="contact">
         <span><strong>Email (Academic):</strong> <a href="mailto:26213070163@m.fudan.edu.cn">26213070163@m.fudan.edu.cn</a></span>
@@ -122,9 +318,21 @@
       </div>
     </header>
 
+    <div class="attn-toolbar" role="region" aria-label="Qwen3.5-9B Causal Self-Attention Inspector">
+      <div class="left">
+        <span class="attn-dot" id="attn-dot"></span>
+        <span><strong>Qwen3.5-9B</strong> Real Causal Attention · Hover any word to see what it attends to <span style="opacity:.78">(click to pin)</span></span>
+      </div>
+      <div class="attn-controls">
+        <select id="layer-select" title="Select Qwen3.5-9B Full-Attention Layer"></select>
+        <button id="toggle-arcs" class="active" type="button">Arcs</button>
+        <button id="toggle-attn" class="active" type="button">ON</button>
+      </div>
+    </div>
+
     <section>
       <h2>About</h2>
-      <p>
+      <p data-sec="about">
         I am a Master's student at the College of Intelligent Robotics and Advanced Manufacturing (CIRAM),
         Fudan University, Shanghai, China. My research focuses on 3D spatial reasoning in Vision-Language Models (VLMs),
         mechanistic interpretability of multimodal representations, and embodied AI.
@@ -134,36 +342,300 @@
     <section>
       <h2>Research Interests</h2>
       <ul>
-        <li>3D Spatial &amp; Cross-View Geometric Reasoning in Vision-Language Models</li>
-        <li>Mechanistic Interpretability &amp; Causal Representation Analysis</li>
-        <li>Embodied Intelligence and Multimodal Foundation Models</li>
+        <li data-sec="int_0">3D Spatial &amp; Cross-View Geometric Reasoning in Vision-Language Models</li>
+        <li data-sec="int_1">Mechanistic Interpretability &amp; Causal Representation Analysis</li>
+        <li data-sec="int_2">Embodied Intelligence and Multimodal Foundation Models</li>
       </ul>
     </section>
 
     <section>
       <h2>Education</h2>
-      <div class="edu-item">
-        <div>
-          <strong>Fudan University</strong> — M.S., College of Intelligent Robotics and Advanced Manufacturing (CIRAM)
-        </div>
-        <div class="edu-date">Shanghai, China</div>
-      </div>
+      <p data-sec="edu">
+        Fudan University — M.S., College of Intelligent Robotics and Advanced Manufacturing (CIRAM), Shanghai, China
+      </p>
     </section>
 
     <section>
       <h2>Contact</h2>
       <div class="card">
-        <strong>Weimin Zhang</strong><br />
-        College of Intelligent Robotics and Advanced Manufacturing (CIRAM), Fudan University<br />
-        Institutional Email: <a href="mailto:26213070163@m.fudan.edu.cn">26213070163@m.fudan.edu.cn</a><br />
-        Personal Email: <a href="mailto:zhangamal8@gmail.com">zhangamal8@gmail.com</a><br />
-        GitHub: <a href="https://github.com/AmalZhang" target="_blank" rel="noopener">https://github.com/AmalZhang</a>
+        <div data-sec="contact">Contact: 26213070163@m.fudan.edu.cn | zhangamal8@gmail.com | github.com/AmalZhang</div>
       </div>
     </section>
 
     <footer>
-      &copy; 2026 Weimin Zhang · Fudan University
+      <span>&copy; 2026 Weimin Zhang · Fudan University</span>
+      <span id="model-caption">Causal attention extracted offline from local Qwen3.5-9B (8 full-attention layers, 16 heads)</span>
     </footer>
   </main>
+
+  <aside id="attn-hud" aria-live="polite">
+    <div class="hud-head">
+      <span class="hud-query" id="hud-query"></span>
+      <span class="hud-meta" id="hud-meta"></span>
+    </div>
+    <div id="hud-rows"></div>
+    <div class="hud-foot">
+      <span id="hud-note">Preceding tokens (causal mask j &lt; i)</span>
+      <button id="hud-unpin" class="hud-unpin" style="display:none" type="button">Unpin (Esc)</button>
+    </div>
+  </aside>
+
+  <script>
+  (function () {
+    let DATA = null;
+    let enabled = true;
+    let showArcs = true;
+    let currentLayer = "mean";
+    let pinnedWid = null;
+    let activeWid = null;
+    const spanByWid = new Map();
+
+    const svg = document.getElementById("attn-svg");
+    const hud = document.getElementById("attn-hud");
+    const hudQuery = document.getElementById("hud-query");
+    const hudMeta = document.getElementById("hud-meta");
+    const hudRows = document.getElementById("hud-rows");
+    const hudNote = document.getElementById("hud-note");
+    const hudUnpin = document.getElementById("hud-unpin");
+    const layerSel = document.getElementById("layer-select");
+    const btnAttn = document.getElementById("toggle-attn");
+    const btnArcs = document.getElementById("toggle-arcs");
+    const dot = document.getElementById("attn-dot");
+
+    function esc(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function heatColor(norm) {
+      // Soft, crisp teal -> cyan -> amber-teal highlight scaled gently for white paper aesthetic
+      const alpha = Math.min(0.72, 0.10 + 0.62 * Math.pow(norm, 0.65));
+      if (norm > 0.72) return `rgba(14, 116, 144, ${alpha.toFixed(3)})`;
+      if (norm > 0.38) return `rgba(20, 184, 166, ${(alpha * 0.85).toFixed(3)})`;
+      return `rgba(56, 189, 248, ${(alpha * 0.68).toFixed(3)})`;
+    }
+
+    function clearVisuals() {
+      activeWid = null;
+      svg.innerHTML = "";
+      hud.classList.remove("visible");
+      spanByWid.forEach((sp) => {
+        sp.classList.remove("is-query", "is-pinned", "is-future");
+        sp.style.backgroundColor = "";
+        sp.style.color = "";
+      });
+    }
+
+    function drawArcs(qWid, pairs) {
+      svg.innerHTML = "";
+      if (!showArcs || !pairs.length) return;
+      const qEl = spanByWid.get(qWid);
+      if (!qEl) return;
+      const docW = document.documentElement.scrollWidth;
+      const docH = document.documentElement.scrollHeight;
+      svg.setAttribute("viewBox", `0 0 ${docW} ${docH}`);
+      svg.style.width = docW + "px";
+      svg.style.height = docH + "px";
+
+      const sx = window.scrollX;
+      const sy = window.scrollY;
+      const qr = qEl.getBoundingClientRect();
+      const qx = qr.left + qr.width / 2 + sx;
+      const qy = qr.top + sy + 2;
+
+      const topPairs = pairs.slice(0, 5);
+      const maxW = topPairs[0][1] || 1e-6;
+
+      topPairs.forEach(([kWid, w], idx) => {
+        const kEl = spanByWid.get(kWid);
+        if (!kEl) return;
+        const kr = kEl.getBoundingClientRect();
+        const kx = kr.left + kr.width / 2 + sx;
+        const ky = kr.top + sy + 2;
+        const norm = Math.max(0.15, w / maxW);
+        const dx = qx - kx;
+        const dy = qy - ky;
+        const dist = Math.hypot(dx, dy);
+        let mx, my;
+        if (Math.abs(dy) < 42) {
+          const lift = Math.min(54, Math.max(18, dist * 0.22)) + idx * 3.5;
+          mx = (qx + kx) / 2;
+          my = Math.max(8, Math.min(qy, ky) - lift);
+        } else {
+          const bow = (dx >= 0 ? -1 : 1) * Math.min(56, 20 + idx * 9);
+          mx = (qx + kx) / 2 + bow;
+          my = Math.max(12, (qy + ky) / 2 - 14);
+        }
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${qx.toFixed(1)} ${qy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${kx.toFixed(1)} ${ky.toFixed(1)}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", idx === 0 ? "#0f766e" : "#0284c7");
+        path.setAttribute("stroke-width", (1.2 + 2.3 * norm).toFixed(2));
+        path.setAttribute("stroke-opacity", (0.22 + 0.52 * norm).toFixed(2));
+        path.setAttribute("stroke-linecap", "round");
+        svg.appendChild(path);
+
+        const circ = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        circ.setAttribute("cx", kx.toFixed(1));
+        circ.setAttribute("cy", ky.toFixed(1));
+        circ.setAttribute("r", (2.2 + 1.6 * norm).toFixed(1));
+        circ.setAttribute("fill", idx === 0 ? "#0f766e" : "#0284c7");
+        circ.setAttribute("fill-opacity", (0.4 + 0.5 * norm).toFixed(2));
+        svg.appendChild(circ);
+      });
+    }
+
+    function renderAttention(wid) {
+      if (!DATA || !enabled) return;
+      clearVisuals();
+      activeWid = wid;
+      const wordObj = DATA.words[wid];
+      const qSpan = spanByWid.get(wid);
+      if (!wordObj || !qSpan) return;
+
+      qSpan.classList.add("is-query");
+      if (pinnedWid === wid) qSpan.classList.add("is-pinned");
+
+      // Gently dim future tokens (strictly causal j < i!)
+      spanByWid.forEach((sp, k) => {
+        if (k > wid) sp.classList.add("is-future");
+      });
+
+      const pairs = (DATA.layers[currentLayer] && DATA.layers[currentLayer][wid]) || [];
+      const maxW = pairs.length ? pairs[0][1] : 1e-6;
+      pairs.forEach(([kWid, w]) => {
+        const sp = spanByWid.get(kWid);
+        if (!sp) return;
+        const norm = Math.min(1.0, w / maxW);
+        sp.style.backgroundColor = heatColor(norm);
+        if (norm > 0.72) sp.style.color = "#ffffff";
+      });
+
+      drawArcs(wid, pairs);
+
+      // Update floating HUD
+      const layerObj = DATA.layer_list.find((l) => l.id === currentLayer);
+      hudQuery.textContent = `“${wordObj.text}”`;
+      hudMeta.textContent = `#${wid} · ${layerObj ? layerObj.label : currentLayer}`;
+      if (wid === 0 || !pairs.length) {
+        hudRows.innerHTML = `<div style="color:#94a3b8;padding:4px 0;">First document token — no preceding homepage tokens under causal masking.</div>`;
+      } else {
+        hudRows.innerHTML = pairs.slice(0, 6).map(([kWid, w]) => {
+          const pct = (w * 100).toFixed(1);
+          const barW = Math.max(4, Math.min(100, (w / maxW) * 100)).toFixed(1);
+          return `
+            <div class="hud-row">
+              <span class="hud-word" title="${esc(DATA.words[kWid].text)}">${esc(DATA.words[kWid].text)}</span>
+              <span class="hud-bar-bg"><span class="hud-bar-fill" style="width:${barW}%"></span></span>
+              <span class="hud-pct">${pct}%</span>
+            </div>`;
+        }).join("");
+      }
+      hudUnpin.style.display = pinnedWid !== null ? "inline-block" : "none";
+      hudNote.textContent = pinnedWid !== null ? "Pinned · switch layers above" : "Causal self-attention (j < i)";
+      hud.classList.add("visible");
+    }
+
+    function hydrateSections(data) {
+      const bySec = {};
+      data.words.forEach((w) => {
+        if (!bySec[w.section]) bySec[w.section] = [];
+        bySec[w.section].push(w);
+      });
+      document.querySelectorAll("[data-sec]").forEach((el) => {
+        const secId = el.getAttribute("data-sec");
+        const wlist = bySec[secId];
+        if (!wlist || !wlist.length) return;
+        el.innerHTML = "";
+        wlist.forEach((w, idx) => {
+          if (idx > 0) el.appendChild(document.createTextNode(" "));
+          const sp = document.createElement("span");
+          sp.className = "tok";
+          sp.dataset.wid = String(w.wid);
+          sp.textContent = w.text;
+          sp.addEventListener("mouseenter", () => {
+            if (!enabled || pinnedWid !== null) return;
+            renderAttention(w.wid);
+          });
+          sp.addEventListener("mouseleave", () => {
+            if (!enabled || pinnedWid !== null) return;
+            clearVisuals();
+          });
+          sp.addEventListener("click", (ev) => {
+            if (!enabled) return;
+            ev.stopPropagation();
+            if (pinnedWid === w.wid) {
+              pinnedWid = null;
+              clearVisuals();
+            } else {
+              pinnedWid = w.wid;
+              renderAttention(w.wid);
+            }
+          });
+          el.appendChild(sp);
+          spanByWid.set(w.wid, sp);
+        });
+      });
+
+      layerSel.innerHTML = data.layer_list.map((l) => `<option value="${esc(l.id)}">${esc(l.label)}</option>`).join("");
+      layerSel.value = currentLayer;
+    }
+
+    layerSel.addEventListener("change", () => {
+      currentLayer = layerSel.value;
+      if (pinnedWid !== null) renderAttention(pinnedWid);
+      else if (activeWid !== null) renderAttention(activeWid);
+    });
+
+    btnArcs.addEventListener("click", () => {
+      showArcs = !showArcs;
+      btnArcs.classList.toggle("active", showArcs);
+      if (activeWid !== null) renderAttention(activeWid);
+    });
+
+    btnAttn.addEventListener("click", () => {
+      enabled = !enabled;
+      btnAttn.textContent = enabled ? "ON" : "OFF";
+      btnAttn.classList.toggle("active", enabled);
+      dot.classList.toggle("off", !enabled);
+      document.body.classList.toggle("attn-enabled", enabled);
+      if (!enabled) {
+        pinnedWid = null;
+        clearVisuals();
+      }
+    });
+
+    hudUnpin.addEventListener("click", () => {
+      pinnedWid = null;
+      clearVisuals();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && pinnedWid !== null) {
+        pinnedWid = null;
+        clearVisuals();
+      }
+    });
+    document.addEventListener("click", (e) => {
+      if (pinnedWid === null) return;
+      if (e.target.closest(".tok") || e.target.closest(".attn-toolbar") || e.target.closest("#attn-hud")) return;
+      pinnedWid = null;
+      clearVisuals();
+    });
+    window.addEventListener("resize", () => {
+      if (activeWid !== null) renderAttention(activeWid);
+    });
+
+    fetch("attention_data.json")
+      .then((r) => r.json())
+      .then((d) => {
+        DATA = d;
+        hydrateSections(d);
+      })
+      .catch(() => {
+        // Fallback: static plain HTML remains fully readable even if JSON fails to load
+        document.querySelector(".attn-toolbar").style.display = "none";
+      });
+  })();
+  </script>
 </body>
 </html>
